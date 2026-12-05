@@ -21,6 +21,7 @@ using namespace std;
 
 #define RELEASE_PATHS false // true for packaged applications
 #define RECENT_PATHS_LENGTH 10
+#define RECENT_BRANCHES_LENGTH 10
 
 
 // Definitions Class Functions
@@ -258,6 +259,9 @@ string Definitions::get_cache_size() {
     const filesystem::path path_recent_paths = get_path_recent_paths();
     if (filesystem::is_regular_file(path_recent_paths))
         total_bytes += filesystem::file_size(path_recent_paths);
+    const filesystem::path path_recent_branches = get_path_recent_branches();
+    if (filesystem::is_regular_file(path_recent_branches))
+        total_bytes += filesystem::file_size(path_recent_branches);
 
     // Format Size as String
 
@@ -355,6 +359,82 @@ void Definitions::set_recent_paths(vector<string> recent_paths) {
         return;
     }
     for (string s : recent_paths)
+        file << s << "\n";
+
+}
+
+/**
+ * Get the maximum number of saved recent branches.
+ * 
+ * For use outside of Definitions, use RECENT_BRANCHES_LENGTH inside.
+ * 
+ * @return RECENT_BRANCHES_LENGTH.
+ */
+int Definitions::get_recent_branches_length() {
+    return RECENT_BRANCHES_LENGTH;
+}
+
+/**
+ * Get the path of the project's cached recent branches.
+ * 
+ * @return Path, get_path_cache() + "/recent-branches".
+ */
+string Definitions::get_path_recent_branches() {
+    static string result = get_path_cache() + "/recent-branches";
+    return result;
+}
+
+/**
+ * Load recent branches from cache file.
+ * 
+ * @returns Recent branches.
+ */
+vector<string> Definitions::get_recent_branches() {
+    
+    // Get Cache Path
+
+    const filesystem::path path_recent_branches = get_path_recent_branches();
+    if (!filesystem::exists(path_recent_branches))
+        return {};
+
+    // Read Cached Branches
+
+    ifstream file(path_recent_branches);
+    if (!file.is_open()) {
+        cerr << "Error opening file " << path_recent_branches << "." << endl;
+        return {};
+    }
+
+    vector<string> recent_branches = {};
+    string line;
+    for (int i = 0; i < RECENT_BRANCHES_LENGTH; i++) {
+        if (!getline(file, line)) break;
+        recent_branches.push_back(line);
+    }
+
+    return recent_branches;
+
+}
+
+/**
+ * Set recent branches in cache file to recent_branches.
+ * 
+ * @param recent_branches a vector of all branches to write to the cache file.
+ */
+void Definitions::set_recent_branches(vector<string> recent_branches) {
+
+    const string cache_path = get_path_cache();
+    if (!filesystem::exists(cache_path))
+        filesystem::create_directory(cache_path);
+
+    const string recent_branches_path = get_path_recent_branches();
+
+    ofstream file(recent_branches_path);
+    if (!file.is_open()) {
+        cerr << "Error opening file " << recent_branches_path << "." << endl;
+        return;
+    }
+    for (string s : recent_branches)
         file << s << "\n";
 
 }

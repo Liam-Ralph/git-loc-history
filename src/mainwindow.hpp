@@ -54,6 +54,7 @@ class MainWindow : public QMainWindow {
         long start;
         std::vector<Commit> commits;
         std::vector<std::string> recent_paths;
+        std::vector<std::string> recent_branches;
 
         QLineEdit *path_entry;
         QComboBox *recent_paths_combo;
@@ -64,6 +65,7 @@ class MainWindow : public QMainWindow {
         QChartView *chart_view;
 
         QLineEdit *branch_entry;
+        QComboBox *recent_branches_combo;
         QCheckBox *progress_check;
         QCheckBox *cache_this_check;
         QComboBox *chart_type_combo;

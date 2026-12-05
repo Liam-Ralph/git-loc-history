@@ -40,6 +40,11 @@ class Definitions {
         static std::vector<std::string> get_recent_paths();
         static void set_recent_paths(std::vector<std::string> recent_paths);
 
+        static int get_recent_branches_length();
+        static std::string get_path_recent_branches();
+        static std::vector<std::string> get_recent_branches();
+        static void set_recent_branches(std::vector<std::string> recent_branches);
+
 };
 
 

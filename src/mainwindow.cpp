@@ -72,6 +72,10 @@ MainWindow::MainWindow() : QMainWindow() {
 
     recent_paths = Definitions::get_recent_paths();
 
+    // Load Recent Branches
+
+    recent_branches = Definitions::get_recent_branches();
+
     // Create Window
 
     QWidget *window = new QWidget();
@@ -159,6 +163,16 @@ MainWindow::MainWindow() : QMainWindow() {
     branch_entry->setPlaceholderText("Branch");
     branch_entry->setMaximumWidth(200);
     layout_options->addWidget(branch_entry);
+
+    recent_branches_combo = new QComboBox();
+    recent_branches_combo->setMaximumWidth(200);
+    for (string s : recent_branches)
+        recent_branches_combo->addItem(QString::fromStdString(s));
+    recent_branches_combo->setPlaceholderText("Choose Recently Used Branch");
+    connect(recent_branches_combo, &QComboBox::activated, this, [this](int index) {
+        branch_entry->setText(recent_branches_combo->currentText());
+    });
+    layout_options->addWidget(recent_branches_combo, 0, Qt::AlignCenter);
 
     progress_check = new QCheckBox("Show Progress");
     progress_check->setChecked(true);
@@ -343,20 +357,21 @@ void MainWindow::get_commits() {
     // Get Git Repo Path
 
     string git_repo_path = path_entry->text().toStdString();
+    string branch = branch_entry->text().toStdString();
     const bool cloning = git_repo_path.substr(0, 4).compare("http") == 0;
 
     // Add Recent Path
 
     if (std::find(recent_paths.begin(), recent_paths.end(), git_repo_path) == recent_paths.end()) {
 
-        // Edit recent_paths
+        // Edit Recent Paths
 
         static const int recent_paths_length = Definitions::get_recent_paths_length();
         recent_paths.push_back(git_repo_path);
-        if (recent_paths.size() > 10) {
-            for (int i = 10; i >= 0; i--)
+        if (recent_paths.size() > recent_paths_length) {
+            for (int i = recent_paths_length; i >= 0; i--)
                 recent_paths[i] = recent_paths[i + 1];
-            while (recent_paths.size() > 10)
+            while (recent_paths.size() > recent_paths_length)
                 recent_paths.pop_back();
             recent_paths.resize(10);
         }
@@ -370,6 +385,37 @@ void MainWindow::get_commits() {
         // Write to Cache
 
         Definitions::set_recent_paths(recent_paths);
+        update_cache_size();
+    
+    }
+
+    // Add Recent Branch
+
+    if (
+        std::find(recent_branches.begin(), recent_branches.end(), branch) == recent_branches.end()
+    ) {
+
+        // Edit Recent Branches
+
+        static const int recent_branches_length = Definitions::get_recent_branches_length();
+        recent_branches.push_back(branch);
+        if (recent_branches.size() > recent_branches_length) {
+            for (int i = 10; i >= 0; i--)
+                recent_branches[i] = recent_branches[i + 1];
+            while (recent_branches.size() > recent_branches_length)
+                recent_branches.pop_back();
+            recent_branches.resize(10);
+        }
+
+        // Edit ComboBox
+
+        recent_branches_combo->clear();
+        for (string s : recent_branches)
+            recent_branches_combo->addItem(QString::fromStdString(s));
+
+        // Write to Cache
+
+        Definitions::set_recent_branches(recent_branches);
         update_cache_size();
     
     }
@@ -415,7 +461,6 @@ void MainWindow::get_commits() {
 
     // Run Creation Function
 
-    string branch = branch_entry->text().toStdString();
     bool cache_results = cache_this_check->isChecked();
 
     // Get Progress Functions
