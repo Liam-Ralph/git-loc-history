@@ -59,5 +59,5 @@ install -Dm644 pkg/resources/copyright pkg/usr/share/doc/git-loc-history/copyrig
 install -Dm644 src/defaults.conf pkg/usr/share/git-loc-history/defaults.conf
 install -Dm644 README.md pkg/usr/share/doc/git-loc-history/README.md
 install -Dm644 CHANGELOG.md pkg/usr/share/doc/git-loc-history/CHANGELOG.md
-install -Dm644 logo.png pkg/usr/share/icons/hicolor/512x512/apps/git-loc-history.png
+install -Dm644 logo.svg pkg/usr/share/icons/hicolor/scalable/apps/git-loc-history.svg
 install -Dm644 LICENSE pkg/usr/share/licenses/git-loc-history/LICENSE
