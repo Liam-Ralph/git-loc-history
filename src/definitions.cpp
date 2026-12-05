@@ -20,8 +20,8 @@ using namespace std;
 // Definitions
 
 #define RELEASE_PATHS false // true for packaged applications
-#define RECENT_PATHS_LENGTH 10
-#define RECENT_BRANCHES_LENGTH 10
+#define RECENT_PATHS_MAX 10
+#define RECENT_BRANCHES_MAX 10
 
 
 // Definitions Class Functions
@@ -290,12 +290,12 @@ string Definitions::get_path_cached_results() {
 /**
  * Get the maximum number of saved recent paths.
  * 
- * For use outside of Definitions, use RECENT_PATHS_LENGTH inside.
+ * For use outside of Definitions, use RECENT_PATHS_MAX inside.
  * 
- * @return RECENT_PATHS_LENGTH.
+ * @return RECENT_PATHS_MAX.
  */
-int Definitions::get_recent_paths_length() {
-    return RECENT_PATHS_LENGTH;
+int Definitions::get_recent_paths_max() {
+    return RECENT_PATHS_MAX;
 }
 
 /**
@@ -331,7 +331,7 @@ vector<string> Definitions::get_recent_paths() {
 
     vector<string> recent_paths = {};
     string line;
-    for (int i = 0; i < RECENT_PATHS_LENGTH; i++) {
+    for (int i = 0; i < RECENT_PATHS_MAX; i++) {
         if (!getline(file, line)) break;
         recent_paths.push_back(line);
     }
@@ -366,12 +366,12 @@ void Definitions::set_recent_paths(vector<string> recent_paths) {
 /**
  * Get the maximum number of saved recent branches.
  * 
- * For use outside of Definitions, use RECENT_BRANCHES_LENGTH inside.
+ * For use outside of Definitions, use RECENT_BRANCHES inside.
  * 
- * @return RECENT_BRANCHES_LENGTH.
+ * @return RECENT_BRANCHES.
  */
-int Definitions::get_recent_branches_length() {
-    return RECENT_BRANCHES_LENGTH;
+int Definitions::get_recent_branches_max() {
+    return RECENT_BRANCHES_MAX;
 }
 
 /**
@@ -407,7 +407,7 @@ vector<string> Definitions::get_recent_branches() {
 
     vector<string> recent_branches = {};
     string line;
-    for (int i = 0; i < RECENT_BRANCHES_LENGTH; i++) {
+    for (int i = 0; i < RECENT_BRANCHES_MAX; i++) {
         if (!getline(file, line)) break;
         recent_branches.push_back(line);
     }

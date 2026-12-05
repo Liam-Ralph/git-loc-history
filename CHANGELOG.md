@@ -1,3 +1,8 @@
+## Version 1.3.0 (December 2026)
+
+ - Added recent branch saving and caching.
+ - Fixed GUI crashing when maximum cached paths reached.
+
 ## Version 1.2.0 (October 2026)
 
  - Added recent path saving and caching.

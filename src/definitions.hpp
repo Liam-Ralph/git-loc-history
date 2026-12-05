@@ -35,12 +35,12 @@ class Definitions {
 
         static std::string get_path_cached_results();
 
-        static int get_recent_paths_length();
+        static int get_recent_paths_max();
         static std::string get_path_recent_paths();
         static std::vector<std::string> get_recent_paths();
         static void set_recent_paths(std::vector<std::string> recent_paths);
 
-        static int get_recent_branches_length();
+        static int get_recent_branches_max();
         static std::string get_path_recent_branches();
         static std::vector<std::string> get_recent_branches();
         static void set_recent_branches(std::vector<std::string> recent_branches);

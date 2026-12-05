@@ -366,15 +366,10 @@ void MainWindow::get_commits() {
 
         // Edit Recent Paths
 
-        static const int recent_paths_length = Definitions::get_recent_paths_length();
-        recent_paths.push_back(git_repo_path);
-        if (recent_paths.size() > recent_paths_length) {
-            for (int i = recent_paths_length; i >= 0; i--)
-                recent_paths[i] = recent_paths[i + 1];
-            while (recent_paths.size() > recent_paths_length)
-                recent_paths.pop_back();
-            recent_paths.resize(10);
-        }
+        static const int max_length = Definitions::get_recent_paths_max();
+        recent_paths.insert(recent_paths.begin(), git_repo_path);
+        while (recent_paths.size() > max_length)
+            recent_paths.pop_back();
 
         // Edit ComboBox
 
@@ -397,15 +392,10 @@ void MainWindow::get_commits() {
 
         // Edit Recent Branches
 
-        static const int recent_branches_length = Definitions::get_recent_branches_length();
-        recent_branches.push_back(branch);
-        if (recent_branches.size() > recent_branches_length) {
-            for (int i = 10; i >= 0; i--)
-                recent_branches[i] = recent_branches[i + 1];
-            while (recent_branches.size() > recent_branches_length)
-                recent_branches.pop_back();
-            recent_branches.resize(10);
-        }
+        static const int max_length = Definitions::get_recent_branches_max();
+        recent_branches.insert(recent_branches.begin(), branch);
+        while (recent_branches.size() > max_length)
+            recent_branches.pop_back();
 
         // Edit ComboBox
 
