@@ -2,6 +2,7 @@
 
  - Fixed README.md parsing in Info window.
  - Fixed error from incorrect logo path.
+ - Removed blank paths/branches from caching.
 
 ## Version 1.3.0 (December 2026)
 

@@ -360,7 +360,10 @@ void MainWindow::get_commits() {
 
     // Add Recent Path
 
-    if (std::find(recent_paths.begin(), recent_paths.end(), git_repo_path) == recent_paths.end()) {
+    if (
+        git_repo_path.length() > 0 &&
+        std::find(recent_paths.begin(), recent_paths.end(), git_repo_path) == recent_paths.end()
+    ) {
 
         // Edit Recent Paths
 
@@ -385,6 +388,7 @@ void MainWindow::get_commits() {
     // Add Recent Branch
 
     if (
+        branch.length() > 0 &&
         std::find(recent_branches.begin(), recent_branches.end(), branch) == recent_branches.end()
     ) {
 
