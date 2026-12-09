@@ -1,16 +1,16 @@
 # Git LoC History
 ### Released August 2026
-### Version 1.3.0
+### Version 1.3.1
 ### Updated December 2026
 
-<br>
+<br/>
 
 ## Description
 
 A Qt GUI app and a CLI app for viewing a git repository's lines of code at each
 commit in its history.
 
-<br>
+<br/>
 
 ## Setup
 
@@ -65,14 +65,14 @@ I tried, so it may not be a comprehensive list.
  - qt6-charts
 
 
-<br>
+<br/>
 
 ## Installation
 
 Packages can be found on this repository's GitHub page under releases. Qt 6.7
 or greater is required, or Qt 6.4 for the Debian/apt LTS package.
 
-<br>
+<br/>
 
 ## Packaging
 
@@ -82,7 +82,7 @@ argument (`debian`, `fedora`, or `arch`) to determine target distro group. With
 that supports Qt 6.4. The flag `-b` ensures any existing usr directory is not
 reused and build.sh is ran prior to packaging.
 
-<br>
+<br/>
 
 ## Credits
 

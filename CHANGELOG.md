@@ -1,3 +1,8 @@
+## Version 1.3.1 (December 2026)
+
+ - Fixed README.md parsing in Info window.
+ - Fixed error from incorrect logo path.
+
 ## Version 1.3.0 (December 2026)
 
  - Added recent branch saving and caching.
