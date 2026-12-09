@@ -44,7 +44,7 @@ long Definitions::get_time_ms() {
  */
 string Definitions::get_path_logo() {
     static string result = RELEASE_PATHS ?
-        "/usr/share/icons/hicolor/512x512/apps/git-loc-history.svg" : "../logo.svg";
+        "/usr/share/icons/hicolor/scalable/apps/git-loc-history.svg" : "../logo.svg";
     return result;
 }
 

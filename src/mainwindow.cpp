@@ -21,8 +21,6 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-#include <QFuture>
-#include <QFutureWatcher>
 #include <QThread>
 
 #include <QtCharts/QAreaSeries>

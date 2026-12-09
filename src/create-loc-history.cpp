@@ -9,12 +9,12 @@
 #include <array>
 #include <ctime>
 #include <cmath>
-#include <exception>
 #include <filesystem>
 #include <fstream>
 #include <functional>
 #include <iostream>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <sstream>
 #include <vector>
