@@ -40,9 +40,9 @@ rm -rf $RPM_BUILD_ROOT
 
 %postun
 if [[ -n $XDG_CONFIG_HOME && ! -z $XDG_CONFIG_HOME ]]; then
-    rm -rf $XDG_CONFIG_HOME/git-loc-history.conf
+    rm -f $XDG_CONFIG_HOME/git-loc-history.conf
 else
-    rm -rf ~/.config/git-loc-history.conf
+    rm -f ~/.config/git-loc-history.conf
 fi
 if [[ -n $XDG_CACHE_HOME && ! -z $XDG_CACHE_HOME ]]; then
     rm -rf $XDG_CACHE_HOME/git-loc-history
