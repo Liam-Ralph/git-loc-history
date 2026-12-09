@@ -2,7 +2,7 @@ Name: git-loc-history
 Version: VERSION
 Release: %{?dist}
 Packager: Liam Ralph <liamralph@tutamail.com>
-Summary: An application for view a git repo's lines of code across its history.
+Summary: An application for viewing a git repo's lines of code across its history.
 
 License: MIT
 URL: https://github.com/liam-ralph/git-loc-history
