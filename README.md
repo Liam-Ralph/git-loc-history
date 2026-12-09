@@ -77,9 +77,10 @@ or greater is required, or Qt 6.4 for the Debian/apt LTS package.
 ## Packaging
 
 You can use the scripts under pkg to create Linux packages. Package requires one
-argument ("debian", "fedora", or "arch") to determine target distro group. With
-"debian", you can also pass a second argument, "lts", to create an LTS package
-that supports Qt 6.4.
+argument (`debian`, `fedora`, or `arch`) to determine target distro group. With
+`debian`, you can also pass a second argument, `lts`, to create an LTS package
+that supports Qt 6.4. The flag `-b` ensures any existing usr directory is not
+reused and build.sh is ran prior to packaging.
 
 <br>
 

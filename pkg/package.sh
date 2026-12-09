@@ -1,5 +1,17 @@
 #!/bin/bash
 
+# Parsing Flag
+
+build=false
+while getopts ":b" flag; do
+    case $flag in
+        b)
+            echo "Ensuring new build."
+            build=true ;;
+    esac
+done
+shift $((OPTIND - 1))
+
 # Get Program Version
 
 while read p; do
@@ -18,7 +30,7 @@ fi
 
 # Run build.sh
 
-if [[ ! -d "usr" ]]; then
+if [[ $build = true || ! -d "usr" ]]; then
     ./build.sh
 fi
 
