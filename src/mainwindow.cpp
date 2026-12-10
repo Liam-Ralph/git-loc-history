@@ -9,7 +9,6 @@
 #include <QCheckBox>
 #include <QFileDialog>
 #include <QGridLayout>
-#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -17,11 +16,13 @@
 #include <QPlainTextEdit>
 #include <QProgressBar>
 #include <QPushButton>
-#include <QStyleHints>
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include <QGuiApplication>
+#include <QPalette>
 #include <QThread>
+#include <QStyleHints>
 
 #include <QtCharts/QAreaSeries>
 #include <QtCharts/QBarSet>
@@ -776,7 +777,6 @@ void MainWindow::show_warning(string title, string text) {
     cerr << title << ": " << text << endl;
     QMessageBox::warning(this, QString::fromStdString(title), QString::fromStdString(text));
     start_button->setEnabled(true);
-    return;
 }
 
 /**
