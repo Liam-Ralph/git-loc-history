@@ -110,8 +110,8 @@ string Definitions::get_path_config() {
     static string config_path = []() {
         if (!RELEASE_PATHS) return string("../src/defaults.conf");
         char *xdg_config_home = getenv("XDG_CONFIG_HOME");
-        char *home = getenv("HOME");
         if (xdg_config_home == nullptr) {
+            char *home = getenv("HOME");
             if (home == nullptr)
                 return string("~/.config/git-loc-history.conf");
             else
