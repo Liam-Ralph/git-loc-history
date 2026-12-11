@@ -296,10 +296,11 @@ MainWindow::MainWindow() : QMainWindow() {
     // Footer Bar
 
     QHBoxLayout *layout_bottom = new QHBoxLayout();
-    QLabel *name_label = new QLabel("Git LoC History");
-    layout_bottom->addWidget(name_label, 0, Qt::AlignLeft);
-    QLabel *version_label = new QLabel(QString::fromStdString("v" + Definitions::get_version()));
-    layout_bottom->addWidget(version_label, 0, Qt::AlignRight);
+    layout_bottom->addWidget(new QLabel("Git LoC History"), 0, Qt::AlignLeft);
+    layout_bottom->addWidget(
+        new QLabel(QString::fromStdString("v" + Definitions::get_version())),
+        0, Qt::AlignRight
+    );
     layout_back->addLayout(layout_bottom);
 
 }
