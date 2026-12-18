@@ -14,8 +14,9 @@ code across its history.
 
 // Includes
 
-#include "create-loc-history.hpp"
 #include "definitions.hpp"
+
+#include <lochistory.hpp>
 
 #include <array>
 #include <algorithm>
@@ -125,10 +126,11 @@ int main(int argc, char *argv[]) {
     // Argument-Editable Variables
 
     string git_repo_path; // Path (filesystem or url) passed by user
-    vector<string> excluded_paths;
+    vector<filesystem::path> excluded_paths;
     string branch = "";
     bool show_progress = false;
     bool cache_result = false;
+    bool cache_repo = true;
     bool show_warnings = true;
 
     // Flag Definitions
@@ -139,6 +141,7 @@ int main(int argc, char *argv[]) {
         {"branch", required_argument, 0, 'b'},
         {"progress", no_argument, 0, 'p'},
         {"cache-result", no_argument, 0, 'c'},
+        {"no-cache-repo", no_argument, 0, 'r'},
         {"no-warnings", no_argument, 0, 'w'},
         {"show-setting", required_argument, 0, 'S'},
         {"set-warnings", required_argument, 0, 'W'},
@@ -153,31 +156,28 @@ int main(int argc, char *argv[]) {
     int opt;
 
     while (
-        (opt = getopt_long(argc, argv, "x:X:b:pcwS:W:C:VCvh", flag_options, &option_index)) != -1
+        (opt = getopt_long(argc, argv, "x:X:b:pcrwS:W:C:VRvh", flag_options, &option_index)) != -1
     ) {
         switch (opt) {
             case 'x':
                 // Add Optarg to Excluded Paths
-                excluded_paths.push_back(optarg);
+                excluded_paths.push_back(filesystem::path(optarg));
                 break;
             case 'X': {
                 // Add Every Line in File Optarg to Excluded Paths
                 string abs_arg = optarg;
-                if (abs_arg[0] == '/' || abs_arg[0] == '~') {
+                if (abs_arg[0] == '/' || abs_arg[0] == '~')
                     abs_arg = filesystem::current_path().string() + abs_arg;
-                }
                 ifstream file(abs_arg);
                 if (!file.is_open()) {
                     cerr << "Error opening file " << optarg << "." << endl;
-                    if (abs_arg.compare(optarg) != 0) {
+                    if (abs_arg.compare(optarg) != 0)
                         cerr << "Used " << abs_arg << " for " << optarg << "." << endl;
-                    }
                     return 1;
                 }
                 string line;
-                while (getline(file, line)) {
-                    excluded_paths.push_back(line);
-                }
+                while (getline(file, line))
+                    excluded_paths.push_back(filesystem::path(line));
                 file.close();
                 break;
             }
@@ -192,6 +192,10 @@ int main(int argc, char *argv[]) {
             case 'c':
                 // Cache This Result
                 cache_result = true;
+                break;
+            case 'r':
+                // Disable Repo Caching
+                cache_repo = false;
                 break;
             case 'w':
                 // Disable Warnings
@@ -255,6 +259,7 @@ int main(int argc, char *argv[]) {
                     "\t-b, --branch=<branch>        Branch of git repo to checkout.\n"
                     "\t-p, --progress               Show progress bar.\n"
                     "\t-c, --cache-results          Cache results, overrides cache_results.\n"
+                    "\t-r, --no-cache-repo          Disable repo caching.\n"
                     "\t-y, --yes                    "
                         "Skip all confirmations, overrides show_warnings.\n"
 
@@ -280,7 +285,7 @@ int main(int argc, char *argv[]) {
                 cout <<
                     "Usage:\n"
                     "git-loc-history-cli <git_repo_path>\n"
-                    "    [-x <path>] [-X <file>] [-b <branch>] [-p] [-c] [-y]\n"
+                    "    [-x <path>] [-X <file>] [-b <branch>] [-p] [-c] [-y] [-r]\n"
                     "OR git-loc-history-cli [one of -S, -W, -C, -V, -R, -v, -h]"
                 << endl;
                 return 1;
@@ -331,12 +336,14 @@ int main(int argc, char *argv[]) {
     try {
         if (show_progress)
             commits = create_loc_history(
-                git_repo_path, excluded_paths, cloning, branch, cache_results,
+                git_repo_path, excluded_paths, cloning, branch,
+                Definitions::get_path_cache(), cache_results, cache_repo,
                 on_progress, on_section_change, start
             );
         else
             commits = create_loc_history(
-                git_repo_path, excluded_paths, cloning, branch, cache_results,
+                git_repo_path, excluded_paths, cloning, branch,
+                Definitions::get_path_cache(), cache_results, cache_repo,
                 nullptr, nullptr, start
             );
     } catch (const runtime_error &e) {

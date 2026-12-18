@@ -6,11 +6,10 @@ git-loc-history
 
 .vscode
 
+/liblochistory
+
 /build
 /cache
-
-libgit2-*
-/v*.tar.gz
 
 /pkg/usr
 /pkg/*.deb

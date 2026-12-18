@@ -251,17 +251,19 @@ string Definitions::get_cache_size() {
     // Get Cache Size in Bytes
 
     long total_bytes = 0;
-    const filesystem::path path_cached_results = get_path_cached_results();
-    if (filesystem::exists(path_cached_results))
-        for (const filesystem::directory_entry &entry : filesystem::directory_iterator(path_cached_results))
-            if (filesystem::is_regular_file(entry.path()))
-                total_bytes += filesystem::file_size(entry.path());
-    const filesystem::path path_recent_paths = get_path_recent_paths();
-    if (filesystem::is_regular_file(path_recent_paths))
-        total_bytes += filesystem::file_size(path_recent_paths);
-    const filesystem::path path_recent_branches = get_path_recent_branches();
-    if (filesystem::is_regular_file(path_recent_branches))
-        total_bytes += filesystem::file_size(path_recent_branches);
+    std::error_code ec;
+
+    for (
+        filesystem::recursive_directory_iterator it(
+            Definitions::get_path_cache(), filesystem::directory_options::skip_permission_denied, ec
+        ), end;
+        it != end; it.increment(ec)
+    ) {
+        if (ec) { ec.clear(); continue; }
+        if (!it->is_directory(ec) && !it->is_symlink(ec))
+            total_bytes += it->file_size(ec);
+        ec.clear();
+    }
 
     // Format Size as String
 

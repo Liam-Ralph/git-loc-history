@@ -1,10 +1,11 @@
 // Includes
 
 #include "mainwindow.hpp"
-#include "create-loc-history.hpp"
 #include "definitions.hpp"
 #include "infowindow.hpp"
 #include "worker.hpp"
+
+#include <lochistory.hpp>
 
 #include <QCheckBox>
 #include <QFileDialog>
@@ -183,6 +184,10 @@ MainWindow::MainWindow() : QMainWindow() {
         settings_map["cache_results"].compare("true") == 0;
     cache_this_check->setChecked(cache_checked);
     layout_options->addWidget(cache_this_check);
+
+    cache_repo_check = new QCheckBox("Cache Repository");
+    cache_repo_check->setChecked(true);
+    layout_options->addWidget(cache_repo_check);
 
     chart_type_combo = new QComboBox();
     chart_type_combo->addItems({"Line", "Bar"});
@@ -442,12 +447,12 @@ void MainWindow::get_commits() {
 
     // Get Excluded Paths
 
-    vector<string> excluded_paths;
+    vector<filesystem::path> excluded_paths;
     string entry_text = excluded_paths_entry->toPlainText().toStdString();
     entry_text.erase(std::remove(entry_text.begin(), entry_text.end(), '\"'), entry_text.end());
     istringstream ss(entry_text);
     string to;
-    while (getline(ss, to, '\n')) if (to.length() != 0) excluded_paths.push_back(to);
+    while (getline(ss, to, '\n')) if (to.length() != 0) excluded_paths.push_back(filesystem::path(to));
 
     // Create LoC History
 
@@ -456,6 +461,8 @@ void MainWindow::get_commits() {
     // Run Creation Function
 
     bool cache_results = cache_this_check->isChecked();
+    const bool cache_repo = cache_repo_check->isChecked();
+    const filesystem::path cache_path = Definitions::get_path_cache();
 
     // Get Progress Functions
 
@@ -485,11 +492,11 @@ void MainWindow::get_commits() {
 
     connect(thread, &QThread::started, [
             this, worker,
-            git_repo_path, excluded_paths, cloning, branch, cache_results,
+            git_repo_path, excluded_paths, cloning, branch, cache_path, cache_results, cache_repo,
             progressed_func, section_changed_func
         ]() {
             worker->get_commits(
-                git_repo_path, excluded_paths, cloning, branch, cache_results,
+                git_repo_path, excluded_paths, cloning, branch, cache_path, cache_results, cache_repo,
                 progressed_func, section_changed_func, start
             );
         }

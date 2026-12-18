@@ -10,8 +10,8 @@ find_package(Qt6 COMPONENTS Core Gui Widgets Charts REQUIRED)
 qt_standard_project_setup()
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
-find_package(git2 REQUIRED)
-include_directories(${GIT2_INCLUDE_DIR})
+find_package(lochistory REQUIRED)
+include_directories(${LOCHISTORY_INCLUDE_DIR})
 
 qt_add_executable(git-loc-history
     src/git-loc-history.cpp
@@ -23,19 +23,14 @@ qt_add_executable(git-loc-history
     src/infowindow.cpp
     src/worker.hpp
     src/worker.cpp
-    src/create-loc-history.hpp
-    src/create-loc-history.cpp
 )
 add_executable(git-loc-history-cli
     src/git-loc-history-cli.cpp
     src/definitions.hpp
     src/definitions.cpp
-    src/create-loc-history.hpp
-    src/create-loc-history.cpp
 )
 
 target_link_libraries(
-    git-loc-history PRIVATE ${GIT2_LIBRARIES}
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Charts
+    git-loc-history PRIVATE ${LOCHISTORY_LIBRARIES} Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Charts
 )
-target_link_libraries(git-loc-history-cli PRIVATE ${GIT2_LIBRARIES})
+target_link_libraries(git-loc-history-cli PRIVATE ${LOCHISTORY_LIBRARIES})

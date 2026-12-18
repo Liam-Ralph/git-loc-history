@@ -5,7 +5,7 @@
 
 // Includes
 
-#include "create-loc-history.hpp"
+#include <lochistory.hpp>
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -68,6 +68,7 @@ class MainWindow : public QMainWindow {
         QComboBox *recent_branches_combo;
         QCheckBox *progress_check;
         QCheckBox *cache_this_check;
+        QCheckBox *cache_repo_check;
         QComboBox *chart_type_combo;
         QLabel *cache_size_label;
 
