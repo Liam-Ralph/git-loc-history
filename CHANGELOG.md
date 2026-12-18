@@ -1,3 +1,5 @@
+## Version 2.0.0 (December 2026)
+
 ## Version 1.3.1 (December 2026)
 
  - Fixed README.md parsing in Info window.
