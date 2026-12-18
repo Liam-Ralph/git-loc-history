@@ -1,5 +1,6 @@
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(LIBGIT2 REQUIRED IMPORTED_TARGET libgit2)
+find_package(OpenSSL REQUIRED)
+find_package(Threads REQUIRED)
+find_package(ZLIB REQUIRED)
 
 find_path(
     LOCHISTORY_INCLUDE_PATH
@@ -32,13 +33,14 @@ if (LOCHISTORY_FOUND)
     set(LOCHISTORY_INCLUDE_DIR "${LOCHISTORY_INCLUDE_PATH}")
     set(LOCHISTORY_INCLUDE_DIRS "${LOCHISTORY_INCLUDE_PATH}")
 
-    set(LIBGIT2_STATIC_DEPENDENCIES ${LIBGIT2_STATIC_LIBRARIES})
-    list(REMOVE_ITEM LIBGIT2_STATIC_DEPENDENCIES git2 llhttp)
     set(
         LOCHISTORY_LIBRARIES
         "${LOCHISTORY_LIBRARY}"
         "${LIBGIT2_STATIC_LIBRARY}"
-        ${LIBGIT2_STATIC_DEPENDENCIES}
+        OpenSSL::SSL
+        OpenSSL::Crypto
+        ZLIB::ZLIB
+        Threads::Threads
     )
 endif()
 
