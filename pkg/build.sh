@@ -13,7 +13,7 @@ cd ../
 
 # Build liblochistory
 
-if [[ ! -f "liblochistory/build/liblochistory.a" ]]; then
+if [[ ! -f "liblochistory-1.0.0/build/liblochistory.a" ]]; then
 
     if [[ ! -d "liblochistory" ]]; then
         wget https://github.com/liam-ralph/liblochistory/archive/refs/tags/v1.0.0.tar.gz
