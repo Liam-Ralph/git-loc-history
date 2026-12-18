@@ -5,19 +5,19 @@ find_package(ZLIB REQUIRED)
 find_path(
     LOCHISTORY_INCLUDE_PATH
     NAMES lochistory.hpp
-    HINTS "${CMAKE_SOURCE_DIR}/liblochistory-1.0.0/src"
+    HINTS "${CMAKE_SOURCE_DIR}/liblochistory/src"
 )
 
 find_library(
     LOCHISTORY_LIBRARY
     NAMES liblochistory.a lochistory
-    HINTS "${CMAKE_SOURCE_DIR}/liblochistory-1.0.0/build"
+    HINTS "${CMAKE_SOURCE_DIR}/liblochistory/build"
 )
 
 find_library(
     LIBGIT2_STATIC_LIBRARY
     NAMES libgit2.a
-    HINTS "${CMAKE_SOURCE_DIR}/liblochistory-1.0.0/libgit2-1.9.7/build"
+    HINTS "${CMAKE_SOURCE_DIR}/liblochistory/libgit2/build"
 )
 
 include(FindPackageHandleStandardArgs)

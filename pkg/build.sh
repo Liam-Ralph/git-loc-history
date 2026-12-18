@@ -13,18 +13,21 @@ cd ../
 
 # Build liblochistory
 
-if [[ ! -f "liblochistory-1.0.0/build/liblochistory.a" ]]; then
+lib_version="1.0.1"
+
+if [[ ! -f "liblochistory/build/liblochistory.a" ]]; then
 
     if [[ ! -d "liblochistory" ]]; then
-        wget https://github.com/liam-ralph/liblochistory/archive/refs/tags/v1.0.0.tar.gz
-        tar -xzf v1.0.0.tar.gz
-        rm -f v1.0.0.tar.gz
+        wget https://github.com/liam-ralph/liblochistory/archive/refs/tags/v${lib_version}.tar.gz
+        tar -xzf v${lib_version}.tar.gz
+        rm -f v${lib_version}.tar.gz
+        mv liblochistory-${lib_version} liblochistory
     fi
-    cd liblochistory-1.0.0
+    cd liblochistory
 
     # Build libgit2
 
-    if [[ ! -f "libgit2-*/build/libgit2.a" ]]; then
+    if [[ ! -f "libgit2/build/libgit2.a" ]]; then
         chmod +x build-libgit2.sh
         ./build-libgit2.sh
     fi

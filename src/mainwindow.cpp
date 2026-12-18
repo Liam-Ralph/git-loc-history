@@ -553,7 +553,7 @@ void MainWindow::create_chart() {
 
     // Define Language Colors
 
-    map<Language, QColor> language_colors = {
+    unordered_map<Language, QColor> language_colors = {
         {python, QColor::fromString("#0000AA")},
         {java, QColor::fromString("#AA0000")},
         {html, QColor::fromString("#DD4000")},
@@ -601,7 +601,7 @@ void MainWindow::create_chart() {
         // Get Project Languages
 
         vector<Language> project_languages = {};
-        map<Language, QAreaSeries *> area_series_map;
+        unordered_map<Language, QAreaSeries *> area_series_map;
         for (const Language &lang : languages) {
             bool lang_found = false;
             for (const Commit &commit : commits) {
@@ -670,7 +670,7 @@ void MainWindow::create_chart() {
         // Get Project Languages
 
         vector<Language> project_languages = {};
-        map<Language, QBarSet *> bar_set_map;
+        unordered_map<Language, QBarSet *> bar_set_map;
         for (const Language &lang : languages) {
             bool lang_found = false;
             for (const Commit &commit : commits) {

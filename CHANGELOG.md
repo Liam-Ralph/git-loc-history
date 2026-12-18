@@ -1,3 +1,8 @@
+## Version 2.0.1 (December 2026)
+
+ - Switched to liblochistory v1.0.1.
+ - Replaced some instances of map with unordered_map.
+
 ## Version 2.0.0 (December 2026)
 
  - Switched to liblochistory.

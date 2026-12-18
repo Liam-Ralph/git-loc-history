@@ -364,7 +364,7 @@ int main(int argc, char *argv[]) {
 
     // Define Language Text Colors
 
-    map<Language, string> language_colors = {
+    unordered_map<Language, string> language_colors = {
         {python, "27"}, {java, "124"}, {html, "208"}, {css, "129"},
         {javascript, "11"}, {typescript, "39"}, {c, "21"}, {cpp, "19"}, {c_sharp, "17"},
         {go, "51"}, {rust, "202"}, {shell, "248"}
