@@ -1,6 +1,7 @@
 ## Version 2.0.0 (December 2026)
 
  - Switched to liblochistory.
+ - Added caching of repositories.
  - Cleaned code.
 
 ## Version 1.3.1 (December 2026)
