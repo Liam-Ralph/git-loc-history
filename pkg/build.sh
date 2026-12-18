@@ -16,7 +16,7 @@ cd ../
 if [[ ! -f "liblochistory/build/liblochistory.a" ]]; then
 
     if [[ ! -d "liblochistory" ]]; then
-        wget https://github.com/liblochistory/liblochistory/archive/refs/tags/v1.0.0.tar.gz
+        wget https://github.com/liam-ralph/liblochistory/archive/refs/tags/v1.0.0.tar.gz
         tar -xzf v1.0.0.tar.gz
         rm -f v1.0.0.tar.gz
     fi
@@ -46,7 +46,7 @@ if [[ ! -f "liblochistory/build/liblochistory.a" ]]; then
     fi
     mkdir build
     cd build
-    cmake -DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release -DREGEX_BACKEND=builtin ..
+    cmake ..
     cmake --build . --parallel $(nproc)
     cd ../../
 

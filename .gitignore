@@ -6,7 +6,7 @@ git-loc-history
 
 .vscode
 
-/liblochistory
+/liblochistory*
 
 /build
 /cache
