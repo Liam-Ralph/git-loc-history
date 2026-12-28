@@ -320,7 +320,7 @@ int main(int argc, char *argv[]) {
 
     start = Definitions::get_time_ms();
 
-    vector<Commit> commits;
+    LoCHistory *loc_history_ptr;
 
     // Clear Terminal
 
@@ -334,22 +334,23 @@ int main(int argc, char *argv[]) {
 
     bool cache_results = cache_result || (settings_map["cache_results"].compare("true") == 0);
     try {
-        if (show_progress)
-            commits = create_loc_history(
+        loc_history_ptr = (show_progress) ?
+            &create_loc_history(
                 git_repo_path, excluded_paths, cloning, branch,
                 Definitions::get_path_cache(), cache_results, cache_repo,
-                on_progress, on_section_change, start
-            );
-        else
-            commits = create_loc_history(
+                on_progress, on_section_change
+            ) :
+            &create_loc_history(
                 git_repo_path, excluded_paths, cloning, branch,
                 Definitions::get_path_cache(), cache_results, cache_repo,
-                nullptr, nullptr, start
+                nullptr, nullptr
             );
     } catch (const runtime_error &e) {
         cerr << e.what() << endl;
         return 1;
     }
+
+    LoCHistory &loc_history = *loc_history_ptr;
 
     string elapsed_time = format_time() + " ";
 
@@ -366,31 +367,33 @@ int main(int argc, char *argv[]) {
 
     unordered_map<Language, string> language_colors = {
         {python, "27"}, {java, "124"}, {html, "208"}, {css, "129"},
-        {javascript, "11"}, {typescript, "39"}, {c, "21"}, {cpp, "19"}, {c_sharp, "17"},
+        {javascript, "11"}, {typescript, "39"}, {c, "81"}, {cpp, "39"}, {c_sharp, "55"},
         {go, "51"}, {rust, "202"}, {shell, "248"}
     };
 
     // Create Graph Bars
 
     size_t max_lines = 0;
-    for (const Commit &commit : commits) if (commit.lines > max_lines) max_lines = commit.lines;
+    for (const Commit &commit : loc_history.commits)
+        if (commit.lines > max_lines)
+            max_lines = commit.lines;
 
-    vector<vector<string>> graph_bars(commits.size(), vector<string>());
+    vector<vector<string>> graph_bars(loc_history.commits.size(), vector<string>());
     array<string, 7> block_chars = {"▁", "▂", "▃", "▄", "▅", "▆", "▇"};
 
-    for (size_t i = 0; i < commits.size(); i++) {
+    for (size_t i = 0; i < loc_history.commits.size(); i++) {
 
         // Get Commit and Bar
 
-        const Commit &commit = commits[i];
+        const Commit &commit = loc_history.commits[i];
         vector<string> &graph_bar = graph_bars[i];
 
         // Create Bar Heights
 
-        map<Language, int> bar_heights;
+        map<reference_wrapper<const Language>, int> bar_heights;
         for (auto &[lang, lines] : commit.language_map)
             bar_heights.emplace(lang, int(round(double(lines) / max_lines * height * 8)));
-        const map<Language, int> bar_heights_const = bar_heights;
+        const map<reference_wrapper<const Language>, int> bar_heights_const = bar_heights;
 
         // Create Each Block of Bar
 
@@ -398,7 +401,7 @@ int main(int argc, char *argv[]) {
 
             // Get Parts of Block
 
-            map<Language, int> block_parts;
+            map<reference_wrapper<const Language>, int> block_parts;
             int iii = 0;
             for (auto &[lang, lines] : bar_heights) {
                 if (lines == 0) continue;
@@ -413,7 +416,8 @@ int main(int argc, char *argv[]) {
 
             if (block_parts.size() == 0) break;
 
-            const map<Language, int>::iterator first_block_part = block_parts.begin();
+            const map<reference_wrapper<const Language>, int>::iterator first_block_part =
+                block_parts.begin();
 
             if (block_parts.size() == 1) {
 
@@ -449,8 +453,9 @@ int main(int argc, char *argv[]) {
 
                 // Get Largest Two Block Parts
 
-                map<Language, int>::iterator largest = block_parts.begin();
-                map<Language, int>::iterator largest2 = next(block_parts.begin());
+                map<reference_wrapper<const Language>, int>::iterator largest = block_parts.begin();
+                map<reference_wrapper<const Language>, int>::iterator largest2 =
+                    next(block_parts.begin());
                 bool largest_first = true;
                 if (largest->second < largest2->second) {
                     largest = next(block_parts.begin());
@@ -458,7 +463,8 @@ int main(int argc, char *argv[]) {
                     largest_first = false;
                 }
                 for (
-                    map<Language, int>::iterator block_part = next(block_parts.begin(), 2);
+                    map<reference_wrapper<const Language>, int>::iterator block_part =
+                        next(block_parts.begin(), 2);
                     block_part != block_parts.end(); block_part++
                 ) {
                     if (block_part->second <= largest2->second) continue;
@@ -474,31 +480,25 @@ int main(int argc, char *argv[]) {
 
                 // Get First (Bottom) and Second Block Part Languages
 
-                const Language *first_lang;
-                const Language *second_lang;
-                if (largest_first) {
-                    first_lang = &(largest->first);
-                    second_lang = &(largest2->first);
-                } else {
-                    first_lang = &(largest2->first);
-                    second_lang = &(largest->first);
-                }
+
+                const Language &first_lang = (largest_first) ? largest->first : largest2->first;
+                const Language &second_lang = (largest_first) ? largest2->first : largest->first;
 
                 // Create Block
 
-                int first_og_lines = bar_heights_const.at(*first_lang);
-                int total_og_lines = first_og_lines + bar_heights_const.at(*second_lang);
+                int first_og_lines = bar_heights_const.at(first_lang);
+                int total_og_lines = first_og_lines + bar_heights_const.at(second_lang);
                 int first_char = int(round(double(first_og_lines) / (total_og_lines) * 8));
 
                 if (first_char < 8)
                     graph_bar.push_back(
-                        "\033[38;5;" + language_colors[*first_lang] + "m" +
-                        "\033[48;5;" + language_colors[*second_lang] + "m" +
+                        "\033[38;5;" + language_colors[first_lang] + "m" +
+                        "\033[48;5;" + language_colors[second_lang] + "m" +
                         block_chars[first_char - 1]
                     );
                 else
                     graph_bar.push_back(
-                        "\033[48;5;" + language_colors[*first_lang] + "m "
+                        "\033[48;5;" + language_colors[first_lang] + "m "
                     );
 
             }
@@ -516,24 +516,21 @@ int main(int argc, char *argv[]) {
 
     // Get Most Recent Commit Statistics
 
-    const Commit &last_commit = commits[0];
+    const Commit &last_commit = loc_history.commits[0];
     string last_commit_line = "Last Commit: " + to_string(last_commit.lines) + " LoC";
     for (auto &[lang, lines] : last_commit.language_map) {
         ostringstream ss;
         ss << fixed << setprecision(1) << double(lines) / last_commit.lines * 100;
-        last_commit_line += ", " + lang.name + ": " + to_string(lines) + " LoC (" + ss.str() + "%)";
+        last_commit_line +=
+            ", " + lang.get().name + ": " + to_string(lines) + " LoC (" + ss.str() + "%)";
     }
     if (last_commit_line.length() > width)
         last_commit_line = last_commit_line.substr(0, width - 3) + "...";
 
     // Create Graph Legend
 
-    vector<Language> project_langs;
-    for (const Commit &commit : commits) for (const auto &[lang, lines] : commit.language_map)
-        if (find(project_langs.begin(), project_langs.end(), lang) == project_langs.end())
-            project_langs.push_back(lang);
     string legend = "";
-    for (const Language &lang : project_langs)
+    for (const Language &lang : loc_history.project_languages)
         legend += "\033[48;5;" + language_colors[lang] + "m" + lang.name + "\033[m ";
 
     // Print Graph
