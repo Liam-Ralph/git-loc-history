@@ -29,7 +29,7 @@ class Worker : public QObject {
 
     signals:
         void warning(std::string, std::string);
-        void got_commits(std::vector<Commit>);
+        void got_commits(LoCHistory loc_history);
 
     // Slots
 
@@ -39,8 +39,7 @@ class Worker : public QObject {
             const bool cloning, const std::string branch,
             const std::filesystem::path cache_path, const bool cache_results, const bool cache_repo,
             std::function<void(int)> on_progress,
-            std::function<void(std::string)> on_section_change,
-            const long start
+            std::function<void(std::string)> on_section_change
         );
 
 };

@@ -48,9 +48,10 @@ using namespace std;
  */
 MainWindow::MainWindow() : QMainWindow() {
 
-    // Initialize Commits
+    // Initialize LoCHistory Pointer
+    // Probably not needed
 
-    commits = {};
+    loc_history_ptr = nullptr;
 
     // Connect Signals and Slots
 
@@ -193,7 +194,7 @@ MainWindow::MainWindow() : QMainWindow() {
     chart_type_combo->addItems({"Line", "Bar"});
     chart_type_combo->setCurrentIndex(0);
     connect(chart_type_combo, &QComboBox::currentTextChanged, this, [this]() {
-        if (commits.size() > 0)
+        if (loc_history_ptr != nullptr)
             create_chart();
     });
     layout_options->addWidget(chart_type_combo);
@@ -497,13 +498,13 @@ void MainWindow::get_commits() {
         ]() {
             worker->get_commits(
                 git_repo_path, excluded_paths, cloning, branch, cache_path, cache_results, cache_repo,
-                progressed_func, section_changed_func, start
+                progressed_func, section_changed_func
             );
         }
     );
 
     connect(worker, &Worker::got_commits, this,
-        [this, thread, worker](std::vector<Commit> result) {
+        [this, thread, worker](LoCHistory result) {
 
             // Set Progress Indicators to Finished
 
@@ -514,7 +515,7 @@ void MainWindow::get_commits() {
 
             // Create Chart
 
-            commits = result;
+            loc_history_ptr = &result;
             create_chart();
             thread->quit();
             start_button->setEnabled(true);
@@ -538,35 +539,21 @@ void MainWindow::get_commits() {
  */
 void MainWindow::create_chart() {
 
+    LoCHistory &loc_history = *loc_history_ptr;
+
     // Create Chart
 
     // Create Last Commit Info
 
-    const Commit &last_commit = commits[0];
+    const Commit &last_commit = loc_history.commits[0];
     string last_commit_line = "Last Commit: " + to_string(last_commit.lines) + " LoC";
     for (auto &[lang, lines] : last_commit.language_map) {
         ostringstream ss;
         ss << fixed << setprecision(1) << double(lines) / last_commit.lines * 100;
-        last_commit_line += ", " + lang.name + ": " + to_string(lines) + " LoC (" + ss.str() + "%)";
+        last_commit_line +=
+            ", " + lang.get().name + ": " + to_string(lines) + " LoC (" + ss.str() + "%)";
     }
     commit_info_label->setText(QString::fromStdString(last_commit_line));
-
-    // Define Language Colors
-
-    unordered_map<Language, QColor> language_colors = {
-        {python, QColor::fromString("#0000AA")},
-        {java, QColor::fromString("#AA0000")},
-        {html, QColor::fromString("#DD4000")},
-        {css, QColor::fromString("#600090")},
-        {javascript, QColor::fromString("#DDAA00")},
-        {typescript, QColor::fromString("#4040FF")},
-        {c, QColor::fromString("#5050A0")},
-        {cpp, QColor::fromString("#202040")},
-        {c_sharp, QColor::fromString("#080820")},
-        {go, QColor::fromString("#8080FF")},
-        {rust, QColor::fromString("#FF8000")},
-        {shell, QColor::fromString("#808080")}
-    };
 
     // Axis Tick Interval Calculation Function
 
@@ -600,40 +587,29 @@ void MainWindow::create_chart() {
 
         // Get Project Languages
 
-        vector<Language> project_languages = {};
-        unordered_map<Language, QAreaSeries *> area_series_map;
-        for (const Language &lang : languages) {
-            bool lang_found = false;
-            for (const Commit &commit : commits) {
-                if (commit.language_map.find(lang) != commit.language_map.end()) {
-                    lang_found = true;
-                    break;
-                }
-            }
-            if (lang_found) {
-                project_languages.push_back(lang);
-                QAreaSeries *area_series = new QAreaSeries();
-                area_series->setLowerSeries(new QLineSeries());
-                area_series->setUpperSeries(new QLineSeries());
-                area_series->setName(QString::fromStdString(lang.name));
-                area_series->setColor(language_colors[lang]);
-                area_series->setBorderColor(Qt::transparent);
-                area_series_map.emplace(lang, area_series);
-            }
+        unordered_map<reference_wrapper<const Language>, QAreaSeries *> area_series_map;
+        for (const Language &lang : loc_history.project_languages) {
+            QAreaSeries *area_series = new QAreaSeries();
+            area_series->setLowerSeries(new QLineSeries());
+            area_series->setUpperSeries(new QLineSeries());
+            area_series->setName(QString::fromStdString(lang.name));
+            area_series->setColor(QString::fromStdString(lang.color));
+            area_series->setBorderColor(Qt::transparent);
+            area_series_map.emplace(lang, area_series);
         }
 
         // Process Commits
 
         size_t max_lines = 0;
 
-        for (const Commit &commit : commits) {
+        for (const Commit &commit : loc_history.commits) {
             if (commit.lines > max_lines) max_lines = commit.lines;
             size_t lower_lines = 0;
             qreal date = qint64(commit.date) * 1000;
-            for (const Language &lang : project_languages) {
+            for (const Language &lang : loc_history.project_languages) {
                 size_t lines = (commit.language_map.find(lang) != commit.language_map.end()) ?
                     commit.language_map.at(lang) : 0;
-                QAreaSeries *area_series = area_series_map[lang];
+                QAreaSeries *area_series = area_series_map.at(lang);
                 area_series->lowerSeries()->append(date, lower_lines);
                 area_series->upperSeries()->append(date, lower_lines + lines);
                 lower_lines += lines;
@@ -643,8 +619,8 @@ void MainWindow::create_chart() {
         // Axes
 
         QDateTimeAxis *axis_x = new QDateTimeAxis();
-        axis_x->setMin(QDateTime::fromSecsSinceEpoch(commits.back().date));
-        axis_x->setMax(QDateTime::fromSecsSinceEpoch(commits.front().date));
+        axis_x->setMin(QDateTime::fromSecsSinceEpoch(loc_history.commits.back().date));
+        axis_x->setMax(QDateTime::fromSecsSinceEpoch(loc_history.commits.front().date));
         chart->addAxis(axis_x, Qt::AlignBottom);
         QValueAxis *axis_y = new QValueAxis();
         axis_y->setMin(0);
@@ -669,31 +645,21 @@ void MainWindow::create_chart() {
 
         // Get Project Languages
 
-        vector<Language> project_languages = {};
-        unordered_map<Language, QBarSet *> bar_set_map;
-        for (const Language &lang : languages) {
-            bool lang_found = false;
-            for (const Commit &commit : commits) {
-                if (commit.language_map.find(lang) != commit.language_map.end()) {
-                    lang_found = true;
-                    break;
-                }
-            }
-            if (lang_found) {
-                project_languages.push_back(lang);
-                QBarSet *bar_set = new QBarSet(QString::fromStdString(lang.name));
-                bar_set->setColor(language_colors[lang]);
-                bar_set->setBorderColor(Qt::transparent);
-                bar_set_map.emplace(lang, bar_set);
-            }
+        vector<reference_wrapper<const Language>> project_languages = {};
+        unordered_map<reference_wrapper<const Language>, QBarSet *> bar_set_map;
+        for (const Language &lang : loc_history.project_languages) {
+            QBarSet *bar_set = new QBarSet(QString::fromStdString(lang.name));
+            bar_set->setColor(QString::fromStdString(lang.color));
+            bar_set->setBorderColor(Qt::transparent);
+            bar_set_map.emplace(lang, bar_set);
         }
 
         // Process Commits
 
         size_t max_lines = 0;
 
-        for (size_t i = commits.size() - 1; i-- > 0; ) {
-            const Commit &commit = commits[i];
+        for (size_t i = loc_history.commits.size() - 1; i-- > 0; ) {
+            const Commit &commit = loc_history.commits[i];
             if (commit.lines > max_lines) max_lines = commit.lines;
             for (const Language &lang : project_languages)
                 bar_set_map[lang]->append(

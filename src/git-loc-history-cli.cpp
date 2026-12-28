@@ -27,6 +27,7 @@ code across its history.
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <sys/ioctl.h>
@@ -320,7 +321,7 @@ int main(int argc, char *argv[]) {
 
     start = Definitions::get_time_ms();
 
-    LoCHistory *loc_history_ptr;
+    optional<LoCHistory> loc_history_opt;
 
     // Clear Terminal
 
@@ -334,13 +335,13 @@ int main(int argc, char *argv[]) {
 
     bool cache_results = cache_result || (settings_map["cache_results"].compare("true") == 0);
     try {
-        loc_history_ptr = (show_progress) ?
-            &create_loc_history(
+        loc_history_opt = (show_progress) ?
+            create_loc_history(
                 git_repo_path, excluded_paths, cloning, branch,
                 Definitions::get_path_cache(), cache_results, cache_repo,
                 on_progress, on_section_change
             ) :
-            &create_loc_history(
+            create_loc_history(
                 git_repo_path, excluded_paths, cloning, branch,
                 Definitions::get_path_cache(), cache_results, cache_repo,
                 nullptr, nullptr
@@ -350,7 +351,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    LoCHistory &loc_history = *loc_history_ptr;
+    LoCHistory &loc_history = *loc_history_opt;
 
     string elapsed_time = format_time() + " ";
 

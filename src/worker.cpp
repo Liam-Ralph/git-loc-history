@@ -33,13 +33,12 @@ void Worker::get_commits(
     const bool cloning, const string branch,
     const std::filesystem::path cache_path, const bool cache_results, const bool cache_repo,
     function<void(int)> on_progress,
-    function<void(string)> on_section_change,
-    const long start
+    function<void(string)> on_section_change
 ) {
     try {
         emit got_commits(create_loc_history(
             git_repo_path, excluded_paths, cloning, branch, cache_path, cache_results, cache_repo,
-            on_progress, on_section_change, start
+            on_progress, on_section_change
         ));
     } catch (const runtime_error &e) {
         emit warning("Error Calculating Lines of Code", e.what());

@@ -52,7 +52,7 @@ class MainWindow : public QMainWindow {
 
         std::unordered_map<std::string, std::string> settings_map;
         long start;
-        std::vector<Commit> commits;
+        LoCHistory *loc_history_ptr;
         std::vector<std::string> recent_paths;
         std::vector<std::string> recent_branches;
 
