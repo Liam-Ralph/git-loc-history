@@ -1,3 +1,7 @@
+## Version 2.1.0 (December 2026)
+
+ - Updated to and refactored for liblochistory v1.1.0.
+
 ## Version 2.0.1 (December 2026)
 
  - Switched to liblochistory v1.0.1.

@@ -1,6 +1,6 @@
 # Git LoC History
 ### Released August 2026
-### Version 2.0.1
+### Version 2.1.0
 ### Updated December 2026
 
 <br/>
