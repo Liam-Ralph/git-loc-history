@@ -545,9 +545,9 @@ void MainWindow::create_chart() {
 
     // Create Last Commit Info
 
-    const Commit &last_commit = loc_history.commits[0];
+    const Commit &last_commit = loc_history.commits.back();
     string last_commit_line = "Last Commit: " + to_string(last_commit.lines) + " LoC";
-    for (auto &[lang, lines] : last_commit.language_map) {
+    for (auto &[lang, lines] : last_commit.lines_list) {
         ostringstream ss;
         ss << fixed << setprecision(1) << double(lines) / last_commit.lines * 100;
         last_commit_line +=
@@ -607,8 +607,8 @@ void MainWindow::create_chart() {
             size_t lower_lines = 0;
             qreal date = qint64(commit.date) * 1000;
             for (const Language &lang : loc_history.project_languages) {
-                size_t lines = (commit.language_map.find(lang) != commit.language_map.end()) ?
-                    commit.language_map.at(lang) : 0;
+                size_t lines = (commit.lines_map.find(lang) != commit.lines_map.end()) ?
+                    commit.lines_map.at(lang) : 0;
                 QAreaSeries *area_series = area_series_map.at(lang);
                 area_series->lowerSeries()->append(date, lower_lines);
                 area_series->upperSeries()->append(date, lower_lines + lines);
@@ -658,13 +658,12 @@ void MainWindow::create_chart() {
 
         size_t max_lines = 0;
 
-        for (size_t i = loc_history.commits.size() - 1; i-- > 0; ) {
-            const Commit &commit = loc_history.commits[i];
+        for (const Commit &commit : loc_history.commits) {
             if (commit.lines > max_lines) max_lines = commit.lines;
             for (const Language &lang : project_languages)
                 bar_set_map[lang]->append(
-                    (commit.language_map.find(lang) != commit.language_map.end()) ?
-                    commit.language_map.at(lang) : 0
+                    (commit.lines_map.find(lang) != commit.lines_map.end()) ?
+                    commit.lines_map.at(lang) : 0
                 );
         }
 

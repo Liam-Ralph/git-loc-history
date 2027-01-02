@@ -392,7 +392,7 @@ int main(int argc, char *argv[]) {
         // Create Bar Heights
 
         map<reference_wrapper<const Language>, int> bar_heights;
-        for (auto &[lang, lines] : commit.language_map)
+        for (auto &[lang, lines] : commit.lines_list)
             bar_heights.emplace(lang, int(round(double(lines) / max_lines * height * 8)));
         const map<reference_wrapper<const Language>, int> bar_heights_const = bar_heights;
 
@@ -517,9 +517,9 @@ int main(int argc, char *argv[]) {
 
     // Get Most Recent Commit Statistics
 
-    const Commit &last_commit = loc_history.commits[0];
+    const Commit &last_commit = loc_history.commits.back();
     string last_commit_line = "Last Commit: " + to_string(last_commit.lines) + " LoC";
-    for (auto &[lang, lines] : last_commit.language_map) {
+    for (auto &[lang, lines] : last_commit.lines_list) {
         ostringstream ss;
         ss << fixed << setprecision(1) << double(lines) / last_commit.lines * 100;
         last_commit_line +=
@@ -541,7 +541,7 @@ int main(int argc, char *argv[]) {
 
         // Print Graph
 
-        int pos = graph_bars.size() - width - 1;
+        int pos = 0;
 
         while (true) {
 
@@ -553,7 +553,7 @@ int main(int argc, char *argv[]) {
                 last_commit_line << "\n" <<
                 legend << "\n";
             for (int i = height - 1; i >= 0; i--) {
-                for (int ii = pos; ii < width + pos; ii++) {
+                for (int ii = width + pos - 1; ii >= pos; ii--) {
                     int index = graph_bars.size() - 1 - ii;
                     if (graph_bars[index].size() > i)
                         cout << graph_bars[index][i];
@@ -570,13 +570,13 @@ int main(int argc, char *argv[]) {
             cin >> commands;
             for (const char &command : commands) {
                 if (is_in(command, {'l', '<'})) {
-                    if (pos > 0) pos--;
-                } else if (command == 'L') {
-                    pos = 0;
-                } else if (is_in(command, {'r', '>'})) {
                     if (pos < graph_bars.size() - width - 1) pos++;
-                } else if (command == 'R') {
+                } else if (command == 'L') {
                     pos = graph_bars.size() - width - 1;
+                } else if (is_in(command, {'r', '>'})) {
+                    if (pos > 0) pos--;
+                } else if (command == 'R') {
+                    pos = 0;
                 } else if (is_in(command, {'q', 'Q'}))
                     return 0;
             }
@@ -593,9 +593,9 @@ int main(int argc, char *argv[]) {
             last_commit_line << "\n" <<
             legend << "\n";
         for (int i = height - 1; i >= 0; i--) {
-            for (int ii = graph_bars.size() - 1; ii >= 0; ii--) {
-                if (graph_bars[ii].size() > i)
-                    cout << graph_bars[ii][i];
+            for (const vector<string> &graph_bar : graph_bars) {
+                if (graph_bar.size() > i)
+                    cout << graph_bar[i];
                 else cout << "\033[m ";
             }
             cout << "\033[m\n";

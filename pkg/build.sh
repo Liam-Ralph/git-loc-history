@@ -13,7 +13,7 @@ cd ../
 
 # Build liblochistory
 
-lib_version="1.1.0"
+lib_version="1.2.0"
 
 if [[ ! -f "liblochistory/build/liblochistory.a" ]]; then
 
