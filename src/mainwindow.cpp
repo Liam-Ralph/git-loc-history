@@ -746,9 +746,8 @@ void MainWindow::update_cache_size() {
  * @param error The code of the error to display.
  */
 void MainWindow::warn_set_config_error(int error) {
-    array<string, 3> errors = {
+    array<string, 2> errors = {
         "Error opening file " + Definitions::get_path_config() + " (read).",
-        "Setting not found.",
         "Error opening file " + Definitions::get_path_config() + " (write)."
     };
     QMessageBox::warning(

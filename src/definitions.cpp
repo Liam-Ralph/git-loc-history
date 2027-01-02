@@ -188,8 +188,7 @@ unordered_map<string, string> Definitions::get_config() {
  * 
  * @param setting The name of the setting to be changed.
  * @param value The value to set. true/false is "true"/"false".
- * @return An error code. 1=failed to read config file, 2=failed to find setting
- * in existing config, 3=failed to write config file.
+ * @return An error code. 1=failed to read config file, 2=failed to write config file.
  */
 int Definitions::set_config(string setting, string value) {
 
@@ -221,15 +220,16 @@ int Definitions::set_config(string setting, string value) {
             lines += line + "\n";
         }
     }
+    if (!found)
+        lines += setting + "=" + value + "\n";
     ifile.close();
-    if (!found) return 2;
 
     // Write Config File
 
     ofstream ofile(config_path);
     if (!ofile.is_open()) {
         cerr << "Error opening file " << config_path << " (write)." << endl;
-        return 3;
+        return 2;
     }
     ofile << lines;
 
