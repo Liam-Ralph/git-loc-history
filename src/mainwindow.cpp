@@ -161,7 +161,9 @@ MainWindow::MainWindow() : QMainWindow() {
     layout_options->addWidget(new QLabel("Run Options"));
 
     branch_entry = new QLineEdit();
-    branch_entry->setPlaceholderText("Branch");
+    branch_entry->setText(
+        (settings_map["default_branch_main"].compare("true") == 0) ? "main" : "master"
+    );
     branch_entry->setMaximumWidth(200);
     layout_options->addWidget(branch_entry);
 
@@ -213,6 +215,10 @@ MainWindow::MainWindow() : QMainWindow() {
     show_warnings_check->setChecked(settings_map["show_warnings"].compare("true") == 0);
     layout_options->addWidget(show_warnings_check);
 
+    QCheckBox *default_branch_main_check = new QCheckBox("Default Branch \"main\"");
+    default_branch_main_check->setChecked(settings_map["default_branch_main"].compare("true") == 0);
+    layout_options->addWidget(default_branch_main_check);
+
     // Connect Setting Change Signals
 
     #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
@@ -220,6 +226,8 @@ MainWindow::MainWindow() : QMainWindow() {
         auto cache_results_signal = &QCheckBox::checkStateChanged; // This signal was added in 6.7
         auto show_warnings_sender = show_warnings_check;
         auto show_warnings_signal = &QCheckBox::checkStateChanged;
+        auto default_branch_main_sender = default_branch_main_check;
+        auto default_branch_main_signal = &QCheckBox::checkStateChanged;
     #else
         QPushButton *update_settings_button = new QPushButton("Update Settings");
         layout_options->addWidget(update_settings_button);
@@ -227,6 +235,8 @@ MainWindow::MainWindow() : QMainWindow() {
         auto cache_results_signal = &QPushButton::clicked;
         auto show_warnings_sender = update_settings_button;
         auto show_warnings_signal = &QPushButton::clicked;
+        auto default_branch_main_sender = update_settings_button;
+        auto default_branch_main_signal = &QPushButton::clicked;
     #endif
 
     connect(
@@ -246,6 +256,16 @@ MainWindow::MainWindow() : QMainWindow() {
             int error = Definitions::set_config("show_warnings", state);
             if (error != 0) warn_set_config_error(error);
             settings_map["show_warnings"] = state;
+        }
+    );
+
+    connect(
+        default_branch_main_sender, default_branch_main_signal, this,
+        [this, default_branch_main_check]() {
+            const string state = default_branch_main_check->isChecked() ? "true" : "false";
+            int error = Definitions::set_config("default_branch_main", state);
+            if (error != 0) warn_set_config_error(error);
+            settings_map["default_branch_main"] = state;
         }
     );
 
@@ -364,6 +384,8 @@ void MainWindow::get_commits() {
 
     string git_repo_path = path_entry->text().toStdString();
     string branch = branch_entry->text().toStdString();
+    if (branch.empty())
+        branch = ((settings_map["default_branch_main"].compare("true") == 0) ? "main" : "master");
     const bool cloning = git_repo_path.substr(0, 4).compare("http") == 0;
 
     // Add Recent Path
@@ -396,7 +418,6 @@ void MainWindow::get_commits() {
     // Add Recent Branch
 
     if (
-        branch.length() > 0 &&
         std::find(recent_branches.begin(), recent_branches.end(), branch) == recent_branches.end()
     ) {
 

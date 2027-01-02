@@ -128,7 +128,7 @@ int main(int argc, char *argv[]) {
 
     string git_repo_path; // Path (filesystem or url) passed by user
     vector<filesystem::path> excluded_paths;
-    string branch = "";
+    string branch = (settings_map["default_branch_main"].compare("true") == 0) ? "main" : "master";
     bool show_progress = false;
     bool cache_result = false;
     bool cache_repo = true;
@@ -147,6 +147,7 @@ int main(int argc, char *argv[]) {
         {"show-setting", required_argument, 0, 'S'},
         {"set-warnings", required_argument, 0, 'W'},
         {"set-caching", required_argument, 0, 'C'},
+        {"set-default-branch-main", required_argument, 0, 'M'},
         {"view-cache", no_argument, 0, 'V'},
         {"clear-cache", no_argument, 0, 'R'},
         {"version", no_argument, 0, 'v'},
@@ -157,7 +158,7 @@ int main(int argc, char *argv[]) {
     int opt;
 
     while (
-        (opt = getopt_long(argc, argv, "x:X:b:pcrwS:W:C:VRvh", flag_options, &option_index)) != -1
+        (opt = getopt_long(argc, argv, "x:X:b:pcrwS:W:C:M:VRvh", flag_options, &option_index)) != -1
     ) {
         switch (opt) {
             case 'x':
@@ -232,6 +233,17 @@ int main(int argc, char *argv[]) {
                     return 1;
                 }
                 return 0;
+            case 'M':
+                // Set Default Branch Main Setting
+                if (is_in(string(optarg), {"true", "True", "1"})) {
+                    Definitions::set_config("default_branch_main", "true");
+                } else if (is_in(string(optarg), {"false", "False", "0"})) {
+                    Definitions::set_config("default_branch_main", "false");
+                } else {
+                    cerr << "Invalid value for default_branch_main: " << optarg << endl;
+                    return 1;
+                }
+                return 0;
             case 'V':
                 // Display Cache Size
                 cout << "Cache Size: " << Definitions::get_cache_size() << endl;
@@ -269,6 +281,8 @@ int main(int argc, char *argv[]) {
                         "Set cache_results to <value> (0/false or 1/true) and exit.\n"
                     "\t-W, --set-warnings=<value>   "
                         "Set show_warnings to <value> (0/false or 1/true) and exit.\n"
+                    "\t-M, --set-default-branch-main=<value>   "
+                        "Set default-branch-main to <value> (0/false or 1/true) and exit.\n"
                     "\t-V, --view-cache             Display cache size and exit.\n"
                     "\t-R, --clear-cache            Clear cache and exit.\n\n"
 
@@ -287,7 +301,7 @@ int main(int argc, char *argv[]) {
                     "Usage:\n"
                     "git-loc-history-cli <git_repo_path>\n"
                     "    [-x <path>] [-X <file>] [-b <branch>] [-p] [-c] [-y] [-r]\n"
-                    "OR git-loc-history-cli [one of -S, -W, -C, -V, -R, -v, -h]"
+                    "OR git-loc-history-cli [one of -S, -C, -W, -M, -V, -R, -v, -h]"
                 << endl;
                 return 1;
         }

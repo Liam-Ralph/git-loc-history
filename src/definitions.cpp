@@ -22,6 +22,7 @@ using namespace std;
 #define RELEASE_PATHS false // true for packaged applications
 #define RECENT_PATHS_MAX 10
 #define RECENT_BRANCHES_MAX 10
+#define DEFAULT_CONFIG_PATH "/usr/share/git-loc-history/defaults.conf"
 
 
 // Definitions Class Functions
@@ -137,7 +138,7 @@ unordered_map<string, string> Definitions::get_config() {
     ifstream file(config_path);
     if (!file.is_open() && RELEASE_PATHS) {
         // Create User Config File
-        filesystem::copy_file("/usr/share/git-loc-history/defaults.conf", config_path);
+        filesystem::copy_file(DEFAULT_CONFIG_PATH, config_path);
         file.close();
         file.open(config_path);
     }
@@ -155,6 +156,27 @@ unordered_map<string, string> Definitions::get_config() {
             size_t equal_pos = line.find('=');
             config_map.emplace(line.substr(0, equal_pos), line.substr(equal_pos + 1));
         }
+    }
+
+    // Check New Settings
+
+    if (!config_map.contains("default_branch_main")) {
+        ifstream default_config_file(DEFAULT_CONFIG_PATH);
+        if (!file.is_open()) {
+            cerr << "Error opening file " << DEFAULT_CONFIG_PATH << "." << endl;
+            set_config("default_branch_main", "true");
+            config_map.emplace("default_branch_main", "true");
+            return config_map;
+        }
+        string line;
+        while (getline(file, line)) {
+            if (line.starts_with("default_branch_main")) {
+                size_t equal_pos = line.find('=');
+                config_map.emplace("default_branch_main", line.substr(equal_pos + 1));
+                break;
+            }
+        }
+        default_config_file.close();
     }
 
     return config_map;
@@ -177,7 +199,7 @@ int Definitions::set_config(string setting, string value) {
     ifstream ifile(config_path);
     if (!ifile.is_open() && RELEASE_PATHS) {
         // Create User Config File
-        filesystem::copy_file("/usr/share/git-loc-history/defaults.conf", config_path);
+        filesystem::copy_file(DEFAULT_CONFIG_PATH, config_path);
         ifile.close();
         ifile.open(config_path);
     }
