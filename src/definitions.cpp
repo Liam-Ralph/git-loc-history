@@ -176,6 +176,10 @@ unordered_map<string, string> Definitions::get_config() {
                 break;
             }
         }
+        if (!config_map.contains("default_branch_main")) {
+            set_config("default_branch_main", "true");
+            config_map.emplace("default_branch_main", "true");
+        }
         default_config_file.close();
     }
 
